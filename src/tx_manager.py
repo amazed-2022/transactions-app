@@ -61,13 +61,16 @@ class TxManager:
         if not self.transactions:
             return False
 
+        # create local variable to avoid warning
+        latest_transaction_date = self.latest_transaction_date
+
+        if not latest_transaction_date:
+            return False
+
         return (
-            self.latest_transaction_date.day
+            latest_transaction_date.day
             < self.INCOMPLETE_MONTH_THRESHOLD_DAY
         )
-
-        # last_tx_date = max(tx.booking_date for tx in self.transactions)
-        # return last_tx_date.day < self.INCOMPLETE_MONTH_THRESHOLD_DAY
 
     @property
     def available_years(self) -> list[int]:
@@ -231,7 +234,6 @@ class TxManager:
         if not self.transactions:
             return []
 
-        # last_date = max(tx.booking_date for tx in self.transactions)
         last_date = self.latest_transaction_date
 
         if last_date is None:
