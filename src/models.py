@@ -20,15 +20,17 @@ class CSVFormat:
     def __init__(
         self,
         bank: Bank,
-        date_col: str,
+        booking_date_col: str,
         type_col: str,
         partner_col: str,
         amount_col: str,
         currency_col: str,
         message_col: str,
+        tx_date_col: str | None = None,
     ):
         self.bank = bank
-        self.date_col = date_col
+        self.tx_date_col = tx_date_col
+        self.booking_date_col = booking_date_col
         self.type_col = type_col
         self.partner_col = partner_col
         self.amount_col = amount_col
@@ -148,7 +150,10 @@ class Transaction:
     tx_id: str
     bank: Bank
 
+    # kw_only=True allows default-valued fields before required fields
+    tx_date: date | None = None
     booking_date: date
+
     tx_type: str
     partner_raw: str
     partner: Partner = Partner.UNKNOWN
@@ -160,6 +165,10 @@ class Transaction:
 
     category: Category = Category.UNKNOWN
     is_category_overridden: bool = False
+
+    @property
+    def primary_date(self) -> date:
+        return self.tx_date or self.booking_date
 
 
 @dataclass

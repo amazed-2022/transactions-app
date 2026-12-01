@@ -2,8 +2,9 @@
 # IMPORT
 #=================================================
 import csv
+import re
 
-from datetime import datetime
+from datetime import date, datetime
 from decimal import Decimal
 from pathlib import Path
 
@@ -19,13 +20,16 @@ def detect_format(headers: list[str]) -> CSVFormat:
 
     for fmt in KNOWN_BANK_FORMATS:
         required = {
-            fmt.date_col,
+            fmt.booking_date_col,
             fmt.type_col,
             fmt.partner_col,
             fmt.amount_col,
             fmt.currency_col,
             fmt.message_col,
         }
+
+        if fmt.tx_date_col:
+            required.add(fmt.tx_date_col)
 
         if required.issubset(header_set):
             return fmt
@@ -57,6 +61,15 @@ def parse_date(value: str):
     raise ValueError(f"Unknown date format: {value}")
 
 
+def extract_tx_date(message: str) -> date | None:
+    match = re.search(r"\b\d{4}/\d{2}/\d{2}\b", message)
+
+    if not match:
+        return None
+
+    return datetime.strptime(match.group(), "%Y/%m/%d").date()
+
+
 def safe_get(row, col):
     return (row.get(col) or "").strip() if col else ""
 
@@ -79,7 +92,9 @@ def read_transactions(path: Path) -> tuple[list[Transaction], str]:
             ) from e
 
         for row in reader:
-            date_str = safe_get(row, csv_fmt.date_col)
+            tx_date_str = safe_get(row, csv_fmt.tx_date_col)
+            booking_date_str = safe_get(row, csv_fmt.booking_date_col)
+            tx_message = safe_get(row, csv_fmt.message_col)
 
             # use type as fallback value for partner
             tx_type = safe_get(row, csv_fmt.type_col) or "Unknown"
@@ -87,11 +102,17 @@ def read_transactions(path: Path) -> tuple[list[Transaction], str]:
             amount = parse_decimal(safe_get(row, csv_fmt.amount_col) or "0")
             currency = safe_get(row, csv_fmt.currency_col)
             direction = Direction.IN if amount > 0 else Direction.OUT
-            tx_message = safe_get(row, csv_fmt.message_col)
+
+            # get transaction date from CSV column or message
+            if csv_fmt.tx_date_col:
+                tx_date = parse_date(tx_date_str) if tx_date_str else None
+            else:
+                tx_date = extract_tx_date(tx_message)
 
             tx = Transaction(
                 bank=csv_fmt.bank,
-                booking_date=parse_date(date_str),
+                tx_date=tx_date,
+                booking_date=parse_date(booking_date_str),
                 tx_type=tx_type,
                 partner_raw=partner_raw,
                 amount=amount,
@@ -101,8 +122,8 @@ def read_transactions(path: Path) -> tuple[list[Transaction], str]:
                 tx_id=""
             )
 
-            # generate ID for this istance
-            tx.tx_id = f"{tx.bank}|{tx.booking_date}|{tx.partner_raw}|{tx.amount}"
+            # generate ID for this instance
+            tx.tx_id = f"{tx.bank}|{tx.primary_date}|{tx.partner_raw}|{tx.amount}"
 
             transactions.append(tx)
 

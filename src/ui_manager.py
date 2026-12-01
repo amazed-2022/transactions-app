@@ -31,7 +31,7 @@ def get_bank(tx: Transaction) -> Bank:
     return tx.bank
 
 def get_date(tx: Transaction) -> str:
-    return tx.booking_date.strftime("%Y-%m-%d")
+    return tx.primary_date.strftime("%Y-%m-%d")
 
 def get_partner(tx: Transaction) -> str:
     return tx.partner_raw
@@ -553,7 +553,7 @@ class UIManager:
         with self.progress_dialog("Building table...", len(transactions)) as progress:
 
             for row, tx in enumerate(transactions):
-                month_key = tx.booking_date.strftime("%Y-%m")
+                month_key = tx.primary_date.strftime("%Y-%m")
                 if month_key not in month_to_color:
                     month_to_color[month_key] = month_colors[next_color]
                     next_color = (next_color + 1) % len(month_colors)
@@ -616,7 +616,7 @@ class UIManager:
                 # visible text shown in the table cell
                 item.setData(value, Qt.ItemDataRole.DisplayRole)
                 # value used for sorting
-                item.setData(tx.booking_date.toordinal(), Q_STD_ITEM_SORT_ROLE)
+                item.setData(tx.primary_date.toordinal(), Q_STD_ITEM_SORT_ROLE)
             elif TABLE_COLUMNS[i]["key"] == "amount":
                 item.setData(f"{value:,}".replace(",", " "), Qt.ItemDataRole.DisplayRole)
                 item.setData(value, Q_STD_ITEM_SORT_ROLE)
