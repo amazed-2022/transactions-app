@@ -54,7 +54,7 @@ class TxManager:
             return None
 
         # txs are sorted newest first during process_transactions
-        return self.transactions[0].booking_date
+        return self.transactions[0].primary_date
 
     @property
     def last_month_is_incomplete(self) -> bool:
@@ -160,7 +160,7 @@ class TxManager:
         self.transactions.extend(txs)
 
         self.transactions.sort(
-            key=lambda t: t.booking_date,
+            key=lambda t: t.primary_date,
             reverse=True
         )
         self._rebuild_year_index()
@@ -181,7 +181,7 @@ class TxManager:
         grouped: dict[int, list[Transaction]] = {}
 
         for tx in txs:
-            key = tx.booking_date.year
+            key = tx.primary_date.year
             grouped.setdefault(key, []).append(tx)
 
         return grouped
@@ -204,7 +204,7 @@ class TxManager:
         grouped: dict[str, list[Transaction]] = {}
 
         for tx in txs:
-            key = f"{tx.booking_date.year}-{tx.booking_date.month:02d}"
+            key = f"{tx.primary_date.year}-{tx.primary_date.month:02d}"
             grouped.setdefault(key, []).append(tx)
 
         return grouped
@@ -250,7 +250,7 @@ class TxManager:
         return [
             tx
             for tx in self.transactions
-            if start <= tx.booking_date <= last_date
+            if start <= tx.primary_date <= last_date
         ]
 
     def get_filtered_transactions(
@@ -281,7 +281,7 @@ class TxManager:
 
     def get_history_months(self) -> list[str]:
         return sorted({
-            f"{tx.booking_date.year}-{tx.booking_date.month:02d}"
+            f"{tx.primary_date.year}-{tx.primary_date.month:02d}"
             for tx in self.transactions
         })
 
@@ -333,7 +333,7 @@ class TxManager:
             txs: list[Transaction]
     ) -> int:
         return len({
-            (tx.booking_date.year, tx.booking_date.month)
+            (tx.primary_date.year, tx.primary_date.month)
             for tx in txs
         })
 
@@ -344,7 +344,7 @@ class TxManager:
         if not txs:
             return txs, 0
 
-        last_date = max(tx.booking_date for tx in txs)
+        last_date = max(tx.primary_date for tx in txs)
 
         # latest month is incomplete
         if last_date.day < 25:
@@ -352,8 +352,8 @@ class TxManager:
                 tx
                 for tx in txs
                 if (
-                    tx.booking_date.year != last_date.year
-                    or tx.booking_date.month != last_date.month
+                    tx.primary_date.year != last_date.year
+                    or tx.primary_date.month != last_date.month
                 )
             ]
 

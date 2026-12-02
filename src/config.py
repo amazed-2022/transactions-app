@@ -10,6 +10,7 @@ from models import Bank, CSVFormat, Category, Partner
 KNOWN_BANK_FORMATS: list[CSVFormat] = [
     CSVFormat(
         bank=Bank.EXAMPLE,
+        tx_date_col="TX DATE COLUMN NAME",
         booking_date_col="DATE COLUMN NAME",
         type_col="TYPE COLUMN NAME",
         partner_col="PARTNER COLUMN NAME",
