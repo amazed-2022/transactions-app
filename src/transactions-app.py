@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 from csv_reader import read_transactions
-from models import Category, ChartMode, DashboardState
+from models import Bank, Category, ChartMode, DashboardState
 from ui_manager import UIManager
 from override_service import OverrideRepository, TxCategoryOverrideService
 from tx_manager import TxManager
@@ -415,6 +415,11 @@ class MainWindow(QMainWindow):
     @staticmethod
     def select_csv_files(parent=None, directory: Path = Path(".")) -> list[Path]:
         csv_files = sorted(directory.glob("*.csv"))
+
+        # skip selection if all required bank files are present
+        required_files = [directory / f"{bank.name.lower()}.csv" for bank in Bank if bank != Bank.EXAMPLE]
+        if all(file.is_file() for file in required_files):
+            return required_files
 
         dialog = QDialog(parent)
         dialog.setWindowTitle("Select CSV Files")
