@@ -7,7 +7,7 @@ import math
 from contextlib import contextmanager
 from datetime import datetime
 from decimal import Decimal
-from typing import Any, cast
+from typing import Any
 
 from models import (
     Bank, Category, ChartMode, Direction, Transaction, DashboardState,
@@ -63,7 +63,7 @@ TABLE_COLUMNS: list[dict[str, Any]] = [
 ]
 
 # tell the type checker, this is a string
-TABLE_HEADERS = [cast(str, c["name"]) for c in TABLE_COLUMNS]
+TABLE_HEADERS = [c["name"] for c in TABLE_COLUMNS]
 COLUMN_INDEX = {c["key"]: i for i, c in enumerate(TABLE_COLUMNS)}
 CATEGORY_COL = COLUMN_INDEX["category"]
 Q_STD_ITEM_SORT_ROLE = Qt.ItemDataRole.UserRole + 1
@@ -416,7 +416,11 @@ class UIManager:
 
         # don't log the same transaction again and again
         if tx_id != self._last_logged_tx:
-            self.ui.log(f"Partner: {tx.partner} | {tx.tx_type} | Message: {tx.message}")
+            self.ui.log("")
+            self.ui.log(f"Partner: {tx.partner}", bold=True)
+            self.ui.log(f"Transaction date: {tx.tx_date}", bold=True)
+            self.ui.log(f"Booking date: {tx.booking_date}")
+            self.ui.log(f"Message: {tx.message}")
             self._last_logged_tx = tx_id
 
         # only trigger popup when category column is clicked
@@ -477,7 +481,7 @@ class UIManager:
 
     def _on_point_clicked(self, point):
 
-        x = cast(float, point.x())
+        x = point.x()
         index = round(x)
 
         if index < 0 or index >= len(self._chart_months):
@@ -632,7 +636,7 @@ class UIManager:
                 item.setData(tx.tx_id, Qt.ItemDataRole.UserRole)
 
             # get horizontal alignment form defined map
-            align = cast(str, TABLE_COLUMNS[i].get("align", "left"))
+            align = TABLE_COLUMNS[i].get("align", "left")
             item.setTextAlignment(align_map[align] | Qt.AlignmentFlag.AlignVCenter)
             item.setEditable(False)
 
