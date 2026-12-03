@@ -18,7 +18,7 @@ from tx_manager import TxManager
 from PySide6.QtCharts import QCategoryAxis, QChart, QLineSeries, QPieSeries, QValueAxis
 from PySide6.QtCore import Qt, QModelIndex, QObject, QSignalBlocker
 from PySide6.QtGui import (
-    QBrush, QColor, QStandardItem, QStandardItemModel
+    QBrush, QColor, QPen, QStandardItem, QStandardItemModel
 )
 from PySide6.QtWidgets import (
     QApplication, QComboBox, QHeaderView, QInputDialog, QProgressDialog
@@ -807,6 +807,29 @@ class UIManager:
             series.append(i, y_value)
             max_y_value = max(max_y_value, y_value)
 
+        # calculate linear regression trendline
+        trendline = QLineSeries()
+        trendline.setName("Trendline")
+        trendline.setPen(QPen(QColor("#FF7777"), 2))
+
+        n = len(chart_months)
+        if n >= 2:
+            x_mean = (n - 1) / 2
+            y_mean = sum(int(chart_values[m]) for m in chart_months) / n
+
+            denominator = sum((i - x_mean) ** 2 for i in range(n))
+            slope = (
+                    sum(
+                        (i - x_mean) * (int(chart_values[m]) - y_mean)
+                        for i, m in enumerate(chart_months)
+                    ) / denominator
+            )
+
+            intercept = y_mean - slope * x_mean
+
+            trendline.append(0, intercept)
+            trendline.append(n - 1, intercept + slope * (n - 1))
+
         # format only for the axis labels
         month_labels = [
             datetime.strptime(m, "%Y-%m").strftime("%y/%m")
@@ -815,6 +838,7 @@ class UIManager:
 
         chart = QChart()
         chart.addSeries(series)
+        chart.addSeries(trendline)
         chart.setTitle(state.category or "All Categories")
 
         # increase font size
@@ -833,6 +857,7 @@ class UIManager:
         axis_x.setRange(0, max(0, len(chart_months) - 1))
         chart.addAxis(axis_x, Qt.AlignmentFlag.AlignBottom)
         series.attachAxis(axis_x)
+        trendline.attachAxis(axis_x)
 
         max_y, step = self._nice_axis_max(max_y_value)
         currency = self._get_display_currency(txs)
@@ -844,6 +869,7 @@ class UIManager:
 
         chart.addAxis(axis_y, Qt.AlignmentFlag.AlignLeft)
         series.attachAxis(axis_y)
+        trendline.attachAxis(axis_y)
 
         chart.legend().setVisible(False)
         self.ui.chart_widget.setChart(chart)
