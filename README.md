@@ -59,7 +59,7 @@ The application imports CSV files, automatically categorizes transactions, suppo
   KNOWN_BANK_FORMATS: list[CSVFormat] = [
       CSVFormat(
           bank=Bank.MY_BANK,
-          date_col="MyDateColumn",
+          booking_date_col="MyDateColumn",
           type_col="MyTypeColumn",
           partner_col="MyPartnerColumn",
           amount_col="MyAmountColumn",
@@ -103,7 +103,7 @@ Copyright (C) amazed 2026.
 
 # Changelog
 
-## [1.0.0] – 2026-07
+## [1.0.0] – 2026-12
 
 ### Added
 - Initial stable release
