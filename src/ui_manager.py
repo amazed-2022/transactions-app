@@ -463,6 +463,10 @@ class UIManager:
             "Note:",
             text=tx.note or ""
         )
+        
+        # check if user canceled the note
+        if not ok:
+            return False
 
         if new_cat == tx.category and new_note == tx.note:
             return False

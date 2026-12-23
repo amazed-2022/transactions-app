@@ -3,6 +3,7 @@
 #=================================================
 import json
 import os
+import shutil
 
 from models import Category
 from typing import NotRequired, TypedDict
@@ -21,6 +22,7 @@ class TxOverride(TypedDict):
 class OverrideRepository:
     def __init__(self, path: str):
         self._path = path
+        self.load_error: str | None = None
 
     def load(self) -> dict[str, TxOverride]:
         try:
@@ -33,8 +35,18 @@ class OverrideRepository:
 
                 return overrides
 
-        except (FileNotFoundError, json.JSONDecodeError) as e:
-            print(f"Invalid override file: {e}")
+        except FileNotFoundError:
+            # normal on first run
+            return {}
+
+        except json.JSONDecodeError as e:
+            # keep a copy, the next save overwrites the original
+            backup_path = self._path + ".corrupt"
+            shutil.copy2(self._path, backup_path)
+            self.load_error = (
+                f"Invalid override file: {e}\n"
+                f"Overrides were not loaded. Copy saved to: {backup_path}"
+            )
             return {}
 
     def save(self, overrides: dict[str, TxOverride]) -> None:

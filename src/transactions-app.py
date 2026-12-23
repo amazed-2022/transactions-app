@@ -17,7 +17,7 @@ from PySide6.QtGui import (QColor, QFont, QPainter, QTextCharFormat, QTextCursor
 from PySide6.QtWidgets import (
     QAbstractItemView, QApplication, QCheckBox, QComboBox, QDialog, QDialogButtonBox,
     QFrame, QGridLayout, QHBoxLayout, QHeaderView, QLabel, QListWidget,
-    QListWidgetItem, QMainWindow, QPushButton, QSizePolicy, QSplitter,
+    QListWidgetItem, QMainWindow, QMessageBox, QPushButton, QSizePolicy, QSplitter,
     QTableView, QTextEdit, QVBoxLayout, QWidget
 )
 
@@ -478,9 +478,9 @@ class MainWindow(QMainWindow):
             f"format: {format_name} / "
             f"category overrides: {overridden_txs}",
         )
-        
+
     def log_transaction_warnings(self) -> None:
-        
+
         # warn about incomplete latest month
         if self.tx_manager.last_month_is_incomplete:
             self.log(
@@ -489,7 +489,7 @@ class MainWindow(QMainWindow):
                 bold=True,
                 color="orange",
             )
-        
+
         # warn about missing override matches
         if not self.tx_manager.category_overrides.all_found():
             self.log(
@@ -497,7 +497,7 @@ class MainWindow(QMainWindow):
                 bold=True,
                 color="orange"
             )
-                
+
             for tx_id in self.tx_manager.category_overrides.missing_overrides():
                 self.log(
                     f"  • {tx_id}",
@@ -551,5 +551,9 @@ if __name__ == "__main__":
 
     window.init_ui()
     window.show()
+
+    # warn about a damaged override file
+    if repo.load_error:
+        QMessageBox.warning(window, "Invalid override file", repo.load_error)
 
     sys.exit(app.exec())
