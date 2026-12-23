@@ -45,7 +45,7 @@ def parse_decimal(value: str) -> Decimal:
     return Decimal(value)
 
 
-def parse_date(value: str):
+def parse_date(value: str) -> date:
     for fmt in (
             "%Y.%m.%d",
             "%Y-%m-%d",
@@ -70,7 +70,7 @@ def extract_tx_date(message: str) -> date | None:
     return datetime.strptime(match.group(), "%Y/%m/%d").date()
 
 
-def safe_get(row, col):
+def safe_get(row: dict, col: str | None) -> str:
     return (row.get(col) or "").strip() if col else ""
 
 
@@ -92,7 +92,6 @@ def read_transactions(path: Path) -> tuple[list[Transaction], str]:
             ) from e
 
         for row in reader:
-            tx_date_str = safe_get(row, csv_fmt.tx_date_col)
             booking_date_str = safe_get(row, csv_fmt.booking_date_col)
             tx_message = safe_get(row, csv_fmt.message_col)
 
@@ -105,6 +104,7 @@ def read_transactions(path: Path) -> tuple[list[Transaction], str]:
 
             # get transaction date from CSV column or message
             if csv_fmt.tx_date_col:
+                tx_date_str = safe_get(row, csv_fmt.tx_date_col)
                 tx_date = parse_date(tx_date_str) if tx_date_str else None
             else:
                 tx_date = extract_tx_date(tx_message)
