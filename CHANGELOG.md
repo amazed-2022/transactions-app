@@ -1,0 +1,19 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+## [1.1.0] – 2027-xx
+#### Added
+- "Reset to automatic" option in the category popup to remove a manual override and its note
+
+---
+
+## [1.0.0] – 2026-12
+#### Added
+- Initial stable release
+- Multi-bank CSV import and transaction categorization
+- Persistent category overrides
+- Filtering, charts, statistics, and sortable transaction table
+- CSV export support
+- Introduced `TxManager` to centralize transaction processing, filtering, grouping, and statistics
+- Introduced `DashboardState` to centralize UI filter and checkbox handling
