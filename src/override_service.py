@@ -108,3 +108,8 @@ class TxCategoryOverrideService:
             "note": note,
         }
         self._repo.save(self._overrides)
+
+    def remove(self, tx_id: str) -> None:
+        """Delete the override of a transaction and persist the change."""
+        if self._overrides.pop(tx_id, None) is not None:
+            self._repo.save(self._overrides)

@@ -310,6 +310,13 @@ class TxManager:
         tx.category = category
         tx.note = note
 
+    def reset_transaction_category(self, tx: Transaction) -> None:
+        self.category_overrides.remove(tx.tx_id)
+
+        tx.is_category_overridden = False
+        tx.category = self.auto_categorize(tx)
+        tx.note = ""
+
     #=================================================
     # time logic
     #=================================================

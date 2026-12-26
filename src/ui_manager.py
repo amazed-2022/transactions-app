@@ -441,6 +441,12 @@ class UIManager:
         if tx.category in categories:
             current_index = categories.index(tx.category)
 
+        # offer reset only for overridden transactions
+        reset_label = "Reset to automatic"
+        if tx.is_category_overridden:
+            category_values.insert(0, reset_label)
+            current_index += 1
+
         new_category, ok = QInputDialog.getItem(
             self.ui,
             "Change Category",
@@ -453,6 +459,10 @@ class UIManager:
         # check if user canceled
         if not ok:
             return False
+
+        if new_category == reset_label:
+            self.tx_manager.reset_transaction_category(tx)
+            return True
 
         # get back the category enum
         new_cat = category_map[new_category]
