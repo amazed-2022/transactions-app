@@ -4,7 +4,7 @@ Simple Python desktop application to import bank CSV exports, categorize transac
 **Current version:** v1.0.0  
 **License:** GNU GPL v3.0  
 **Author:** amazed  
-**Version history:** [Changelog](#changelog)
+**Version history:** [CHANGELOG](CHANGELOG.md)
 
 ---
 **Dependencies:**  
@@ -25,8 +25,9 @@ The application imports CSV files, automatically categorizes transactions, suppo
 ---
 ## Installation
 
-1. **Install dependencies**: `pip install PySide6 python-dateutil`
-2. Run: `python transactions-app.py`
+1. Install Python 3.11 or newer
+2. **Install dependencies**: `pip install PySide6 python-dateutil`
+3. Run: `python transactions-app.py`
 
 ---
 
@@ -98,20 +99,3 @@ All transaction data stays on the local machine.
 This project is licensed under the **GNU General Public License v3.0 (GPL-3.0)**.
 
 Copyright (C) amazed 2026.
-
----
-
-# Changelog
-
-## [1.0.0] – 2026-12
-
-### Added
-- Initial stable release
-- Multi-bank CSV import and transaction categorization
-- Persistent category overrides
-- Filtering, charts, statistics, and sortable transaction table
-- CSV export support
-
-### Architecture
-- Introduced `TxManager` to centralize transaction processing, filtering, grouping, and statistics
-- Introduced `DashboardState` to centralize UI filter and checkbox handling
