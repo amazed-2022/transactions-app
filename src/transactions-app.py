@@ -343,8 +343,11 @@ class MainWindow(QMainWindow):
         chart_table_splitter = QSplitter(Qt.Orientation.Horizontal)
         chart_table_splitter.addWidget(self._build_table_container())
         chart_table_splitter.addWidget(self._build_chart_container())
-        chart_table_splitter.setStretchFactor(0, 51)
-        chart_table_splitter.setStretchFactor(1, 20)
+
+        # table keeps its width, the chart gets the extra space
+        chart_table_splitter.setStretchFactor(0, 0)
+        chart_table_splitter.setStretchFactor(1, 1)
+        chart_table_splitter.setSizes([665, 1135])
 
         main_layout.addWidget(chart_table_splitter)
         self.panel.setLayout(main_layout)

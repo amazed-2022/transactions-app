@@ -52,13 +52,14 @@ def get_note(tx: Transaction) -> str:
     return tx.note
 
 TABLE_COLUMNS: list[dict[str, Any]] = [
-    {"key": "bank", "name": "Bank", "width": 80, "align": "center", "getter": get_bank},
-    {"key": "date", "name": "Date", "width": 80, "align": "center", "getter": get_date},
+    {"key": "bank", "name": "Bank", "width": 60, "align": "center", "getter": get_bank},
+    {"key": "date", "name": "Date", "width": 90, "align": "center", "getter": get_date},
     {"key": "partner", "name": "Partner", "width": 180, "align": "left", "getter": get_partner},
-    {"key": "amount", "name": "Amount", "width": 80, "align": "right", "getter": get_amount},
-    {"key": "currency", "name": "Currency", "width": 80, "align": "left", "getter": get_currency},
-    {"key": "category", "name": "Category", "width": 100, "align": "center", "getter": get_category},
-    {"key": "note", "name": "Note", "width": 120, "align": "center", "getter": get_note},
+    {"key": "amount", "name": "Amount", "width": 100, "align": "right", "getter": get_amount},
+    # "hidden": not shown in the table, but still included in the CSV export
+    {"key": "currency", "name": "Currency", "width": 80, "align": "left", "getter": get_currency, "hidden": True},
+    {"key": "category", "name": "Category", "width": 115, "align": "center", "getter": get_category},
+    {"key": "note", "name": "Note", "width": 100, "align": "center", "getter": get_note},
     # {"key": "direction", "name": "Direction", "width": 80, "align": "center", "getter": get_direction},
 ]
 
@@ -608,6 +609,7 @@ class UIManager:
 
         for i, c in enumerate(TABLE_COLUMNS):
             header.resizeSection(i, c["width"])
+            header.setSectionHidden(i, c.get("hidden", False))
 
         header.setStretchLastSection(True)
         header.setFixedHeight(46)
@@ -636,7 +638,8 @@ class UIManager:
                 # value used for sorting
                 item.setData(tx.primary_date.toordinal(), Q_STD_ITEM_SORT_ROLE)
             elif TABLE_COLUMNS[i]["key"] == "amount":
-                item.setData(f"{value:,}".replace(",", " "), Qt.ItemDataRole.DisplayRole)
+                formatted = f"{value:,}".replace(",", " ")
+                item.setData(f"{formatted} {tx.currency}", Qt.ItemDataRole.DisplayRole)
                 item.setData(value, Q_STD_ITEM_SORT_ROLE)
             else:
                 # visible text shown in the table cell
@@ -653,6 +656,10 @@ class UIManager:
             align = TABLE_COLUMNS[i].get("align", "left")
             item.setTextAlignment(align_map[align] | Qt.AlignmentFlag.AlignVCenter)
             item.setEditable(False)
+
+            # show the whole note on hover
+            if TABLE_COLUMNS[i]["key"] == "note" and value:
+                item.setToolTip(value)
 
             if color:
                 item.setBackground(QBrush(color))
