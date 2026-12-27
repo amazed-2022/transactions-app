@@ -537,11 +537,17 @@ class UIManager:
 
         row = rows[0]
 
+        # sort by date, so the transactions of the month are together
+        self.ui.table_output.sortByColumn(
+            COLUMN_INDEX["date"],
+            Qt.SortOrder.DescendingOrder
+        )
+
         model = self.ui.table_output.model()
         index = model.index(row, 0)
 
         self.ui.table_output.clearSelection()
-        self.ui.table_output.selectRow(row)
+        self.ui.table_output.setCurrentIndex(index)
         self.ui.table_output.scrollTo(
             index,
             self.ui.table_output.ScrollHint.PositionAtTop

@@ -12,6 +12,9 @@ All notable changes to this project will be documented in this file.
 - Merge currency into amount column and widen chart
 - Hide export table button
 
+#### Fixed
+- Chart point click jumping to the wrong month when the table is not sorted by date
+
 ---
 
 ## [1.0.0] – 2026-12
