@@ -741,7 +741,7 @@ class UIManager:
             Decimal("0")
         )
 
-        if total == 0:
+        if total == Decimal("0"):
             self.ui.log(
                 "Cannot render pie chart without transactions.",
                 bold=True,

@@ -5,10 +5,11 @@ All notable changes to this project will be documented in this file.
 ## [1.1.0] – 2027-xx
 #### Added
 - "Reset to automatic" option in the category popup to remove a manual override and its note
--  Show full note on hover
+- Show full note on hover
 
 #### Changed
 - Merge currency into amount column and widen chart
+- Hide export table button
 
 ---
 
