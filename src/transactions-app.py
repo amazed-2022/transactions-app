@@ -80,7 +80,7 @@ class MainWindow(QMainWindow):
     # init window
     #=================================================
     def _init_window(self) -> None:
-        self.setWindowTitle("Transactions v1.0.0")
+        self.setWindowTitle("Transactions v1.1.0")
         self.resize(1800, 1000)
 
         self.panel = QWidget()
