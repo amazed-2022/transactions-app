@@ -59,13 +59,9 @@ class TimeRange(Enum):
     FIVE_YEARS = ("Last 5 years", 60)
     TEN_YEARS = ("Last 10 years", 120)
 
-    @property
-    def label(self) -> str:
-        return self.value[0]
-
-    @property
-    def months(self) -> int:
-        return self.value[1]
+    def __init__(self, label: str, months: int):
+        self.label = label
+        self.months = months
 
 
 class Category(StrEnum):
@@ -179,6 +175,7 @@ class DashboardState:
 
     year: int | None = None
     time_range: TimeRange | None = None
+    search: str = ""
 
     include_major_expenses: bool = False
     include_loan_repay: bool = True

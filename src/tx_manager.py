@@ -277,7 +277,20 @@ class TxManager:
         if use_category_filter and state.category is not None:
             txs = [tx for tx in txs if tx.category == state.category]
 
+        if state.search:
+            txs = [tx for tx in txs if self.matches_search(tx, state.search)]
+
         return txs
+
+    @staticmethod
+    def matches_search(tx: Transaction, search: str) -> bool:
+        """Case-insensitive search in partner, message and note."""
+        search_cf = search.casefold()
+
+        return any(
+            search_cf in text.casefold()
+            for text in (tx.partner_raw, tx.message, tx.note)
+        )
 
     def get_history_months(self) -> list[str]:
         return sorted({

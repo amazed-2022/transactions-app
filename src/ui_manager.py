@@ -107,6 +107,10 @@ class UIManager:
         self.ui.monthly_avg_chart_checkbox.stateChanged.connect(self._on_filter_change)
         self.ui.export_table_button.clicked.connect(self._export_table)
 
+        # search runs on Enter, rebuilding the table on every key would be slow
+        self.ui.search_input.returnPressed.connect(self._on_filter_change)
+        self.ui.search_input.textChanged.connect(self._on_search_text_changed)
+
         # Qt emits a bool (checked state) when the toggle changes
         # the lambda receives that emitted value as its first argument
         # and forwards it to the callback together with the sender widget
@@ -370,6 +374,11 @@ class UIManager:
         self._sync_category_show_checkboxes(state.category)
 
         self.refresh_ui()
+
+    def _on_search_text_changed(self, text: str) -> None:
+        # show everything again when the search is cleared
+        if not text:
+            self._on_filter_change()
 
     def _on_toggle_chart_mode(self, checked: bool, sender: QObject) -> None:
         pie = self.ui.pie_chart_toggle
@@ -747,6 +756,8 @@ class UIManager:
                 bold=True,
                 color="orange"
             )
+            # don't leave the previous chart on screen
+            self.ui.chart_widget.setChart(QChart())
             return
 
         for category, value in sorted_items:
@@ -802,6 +813,8 @@ class UIManager:
                 bold=True,
                 color="red"
             )
+            # don't leave the previous chart on screen
+            self.ui.chart_widget.setChart(QChart())
             return
 
         # ensure all available months are shown, even without transactions

@@ -16,7 +16,7 @@ from PySide6.QtCore import Qt, QSignalBlocker
 from PySide6.QtGui import (QColor, QFont, QPainter, QTextCharFormat, QTextCursor, QTextOption)
 from PySide6.QtWidgets import (
     QAbstractItemView, QApplication, QCheckBox, QComboBox, QDialog, QDialogButtonBox,
-    QFrame, QGridLayout, QHBoxLayout, QHeaderView, QLabel, QListWidget,
+    QFrame, QGridLayout, QHBoxLayout, QHeaderView, QLabel, QLineEdit, QListWidget,
     QListWidgetItem, QMainWindow, QMessageBox, QPushButton, QSizePolicy, QSplitter,
     QTableView, QTextEdit, QVBoxLayout, QWidget
 )
@@ -61,6 +61,7 @@ class MainWindow(QMainWindow):
         self.monthly_avg_chart_checkbox: QCheckBox
         self.hide_largest_category_checkbox: QCheckBox
         self.export_table_button: QPushButton
+        self.search_input: QLineEdit
 
         # table, chart
         self.table_output: QTableView
@@ -268,6 +269,11 @@ class MainWindow(QMainWindow):
         self.hide_largest_category_checkbox = QCheckBox("Hide largest category")
         self.export_table_button = QPushButton("Export table")
 
+        self.search_input = QLineEdit()
+        self.search_input.setPlaceholderText("Partner, message or note + Enter")
+        self.search_input.setClearButtonEnabled(True)
+        self.search_input.setFixedWidth(230)
+
         include_layout = QHBoxLayout()
         include_layout.addWidget(QLabel("SHOW"))
         include_layout.addSpacing(10)
@@ -283,10 +289,17 @@ class MainWindow(QMainWindow):
         options_layout.addWidget(self.monthly_avg_chart_checkbox)
         # options_layout.addWidget(self.export_table_button)
 
+        search_layout = QHBoxLayout()
+        search_layout.addWidget(QLabel("SEARCH"))
+        search_layout.addSpacing(10)
+        search_layout.addWidget(self.search_input)
+
         options.addStretch()
         options.addLayout(include_layout)
-        options.addSpacing(50)
+        options.addSpacing(30)
         options.addLayout(options_layout)
+        options.addSpacing(30)
+        options.addLayout(search_layout)
         options.addStretch()
 
         layout.addLayout(options)
@@ -384,6 +397,7 @@ class MainWindow(QMainWindow):
             category=self.category_dropdown.currentData(),
             year=self.year_dropdown.currentData(),
             time_range=self.time_range_dropdown.currentData(),
+            search=self.search_input.text().strip(),
 
             include_major_expenses=self.major_expenses_checkbox.isChecked(),
             include_loan_repay=self.loan_repay_checkbox.isChecked(),
