@@ -27,22 +27,22 @@ The application imports CSV files, automatically categorizes transactions, suppo
 
 1. Install Python 3.11 or newer
 2. **Install dependencies**: `pip install PySide6 python-dateutil`
-3. Run: `python transactions-app.py`
+3. Run: `python src/transactions-app.py`
 
 ---
 
 
 ## Features
-- CSV import (semicolon-separated, EU number format)
+- CSV import (semicolon-separated, decimal comma or point, no thousands separator)
 - Automatic category assignment (rule-based)
-- Manual category overrides (saved in JSON)
+- Manual category overrides (saved in JSON), can be reset to automatic
+- Search by partner, message or note
 - Expense/income separation
 - Interactive filtering by bank, partner, category, year, or rolling time range
 - Pie chart by spending category (clickable slices)
 - Monthly expense line chart
 - Monthly totals and averages
 - Transaction table with sorting
-- CSV export of the filtered transaction list
   
 ---
 
@@ -75,7 +75,7 @@ The application imports CSV files, automatically categorizes transactions, suppo
       EXAMPLE = "ExampleBank"
       MY_BANK = "MyBank"
     ```
-3. Start `transactions-app.py` and select your CSV
+3. Copy your CSV files next to `transactions-app.py`, start the app and select them  
 <img width="402" height="332" alt="image" src="https://github.com/user-attachments/assets/c725dacf-4a51-4d9e-8c45-19a714f3802f" />
 
 GUI
