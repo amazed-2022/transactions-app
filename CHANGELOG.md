@@ -4,6 +4,7 @@ All notable changes to this project will be documented in this file.
 
 ## [1.1.0] – 2027-xx
 #### Added
+- Dark mode checkbox, startup mode can be set in `config.py`
 - Search field to filter transactions by partner, message or note
 - "Reset to automatic" option in the category popup to remove a manual override and its note
 - Show full note on hover

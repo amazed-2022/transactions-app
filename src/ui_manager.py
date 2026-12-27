@@ -13,9 +13,10 @@ from models import (
     Bank, Category, ChartMode, Direction, Transaction, DashboardState,
     get_partner_dropdown_items
 )
+from theme import theme
 from tx_manager import TxManager
 
-from PySide6.QtCharts import QCategoryAxis, QChart, QLineSeries, QPieSeries, QValueAxis
+from PySide6.QtCharts import QCategoryAxis, QLineSeries, QPieSeries, QValueAxis
 from PySide6.QtCore import Qt, QModelIndex, QObject, QSignalBlocker
 from PySide6.QtGui import (
     QBrush, QColor, QPen, QStandardItem, QStandardItemModel
@@ -106,6 +107,8 @@ class UIManager:
         self.ui.hide_largest_category_checkbox.stateChanged.connect(self._on_filter_change)
         self.ui.monthly_avg_chart_checkbox.stateChanged.connect(self._on_filter_change)
         self.ui.export_table_button.clicked.connect(self._export_table)
+
+        self.ui.dark_mode_checkbox.toggled.connect(self._on_dark_mode_changed)
 
         # search runs on Enter, rebuilding the table on every key would be slow
         self.ui.search_input.returnPressed.connect(self._on_filter_change)
@@ -379,6 +382,13 @@ class UIManager:
 
         self.refresh_ui()
 
+    def _on_dark_mode_changed(self, checked: bool) -> None:
+        theme.is_dark = checked
+        self.ui.apply_theme()
+
+        # table and chart colors are set when they are built
+        self._on_filter_change()
+
     def _on_search_text_changed(self, text: str) -> None:
         # show everything again when the search is cleared
         if not text:
@@ -579,12 +589,7 @@ class UIManager:
         model.setSortRole(Q_STD_ITEM_SORT_ROLE)
         model.setHorizontalHeaderLabels(TABLE_HEADERS)
 
-        month_colors = [
-            QColor(245, 245, 245),  # gray
-            QColor(235, 245, 255),  # blue tint
-            QColor(235, 255, 235),  # green tint
-            QColor(255, 245, 235)   # warm peach tint
-        ]
+        month_colors = [QColor(c) for c in theme.colors.month_colors]
         month_to_color: dict[str, QColor] = {}
         next_color = 0
 
@@ -687,14 +692,14 @@ class UIManager:
 
         # highlight overridden categories
         if tx.is_category_overridden:
-            items[COLUMN_INDEX["category"]].setBackground(QBrush(QColor(255, 245, 220)))
+            items[COLUMN_INDEX["category"]].setBackground(QBrush(QColor(theme.colors.override_highlight)))
 
         # color income / expense
         amount_col = COLUMN_INDEX["amount"]
         if tx.direction == Direction.IN:
-            items[amount_col].setForeground(QBrush(QColor(0, 130, 0)))
+            items[amount_col].setForeground(QBrush(QColor(theme.colors.income)))
         else:
-            items[amount_col].setForeground(QBrush(QColor(180, 0, 0)))
+            items[amount_col].setForeground(QBrush(QColor(theme.colors.expense)))
 
         return items
 
@@ -767,7 +772,7 @@ class UIManager:
                 color="orange"
             )
             # don't leave the previous chart on screen
-            self.ui.chart_widget.setChart(QChart())
+            self.ui.chart_widget.setChart(theme.create_chart())
             return
 
         for category, value in sorted_items:
@@ -787,7 +792,7 @@ class UIManager:
                 lambda *_, c=category: _on_slice_clicked(c)
             )
 
-        chart = QChart()
+        chart = theme.create_chart()
         chart.addSeries(series)
         chart.setTitle("Category Breakdown")
         # increase font size
@@ -824,7 +829,7 @@ class UIManager:
                 color="red"
             )
             # don't leave the previous chart on screen
-            self.ui.chart_widget.setChart(QChart())
+            self.ui.chart_widget.setChart(theme.create_chart())
             return
 
         # ensure all available months are shown, even without transactions
@@ -851,7 +856,7 @@ class UIManager:
             series.append(i, y_value)
             max_y_value = max(max_y_value, y_value)
 
-        chart = QChart()
+        chart = theme.create_chart()
         chart.addSeries(series)
         chart.setTitle(state.category or "All Categories")
 
@@ -860,7 +865,7 @@ class UIManager:
         if state.year is None and state.time_range is None:
             trendline = QLineSeries()
             trendline.setName("Trendline")
-            trendline.setPen(QPen(QColor("#FF7777"), 2))
+            trendline.setPen(QPen(QColor(theme.colors.trendline), 2))
 
             n = len(chart_months)
             if n >= 2:
@@ -916,6 +921,9 @@ class UIManager:
 
         chart.addAxis(axis_y, Qt.AlignmentFlag.AlignLeft)
         series.attachAxis(axis_y)
+
+        for axis in (axis_x, axis_y):
+            theme.apply_to_axis(axis)
 
         # attach axes to trendline when it exists
         if trendline is not None:

@@ -5,6 +5,12 @@ from models import Bank, CSVFormat, Category, Partner
 
 
 #=================================================
+# APPEARANCE
+#=================================================
+# mode used at startup, it can be changed in the app
+DARK_MODE: bool = False
+
+#=================================================
 # KNOWN BANK CSV FORMATS
 #=================================================
 KNOWN_BANK_FORMATS: list[CSVFormat] = [
@@ -85,6 +91,7 @@ LOW_PRIO_PARTNER_RULES: dict[str, Category] = {
 try:
     import config_local
 
+    DARK_MODE = getattr(config_local, "DARK_MODE_LOCAL", DARK_MODE)
     KNOWN_BANK_FORMATS.extend(
         getattr(config_local, "KNOWN_BANK_FORMATS_LOCAL", [])
     )

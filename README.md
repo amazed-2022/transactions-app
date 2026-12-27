@@ -43,6 +43,7 @@ The application imports CSV files, automatically categorizes transactions, suppo
 - Monthly expense line chart
 - Monthly totals and averages
 - Transaction table with sorting
+- Light and dark mode
   
 ---
 

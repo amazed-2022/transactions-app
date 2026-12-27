@@ -9,6 +9,7 @@ from csv_reader import read_transactions
 from models import Bank, Category, ChartMode, DashboardState
 from ui_manager import UIManager
 from override_service import OverrideRepository, TxCategoryOverrideService
+from theme import theme
 from tx_manager import TxManager
 
 from PySide6.QtCharts import QChartView
@@ -47,6 +48,7 @@ class MainWindow(QMainWindow):
         self.year_dropdown: QComboBox
         self.time_range_dropdown: QComboBox
 
+        self.text_container: QFrame
         self.text_output: QTextEdit
         self.pie_chart_toggle: QPushButton
         self.line_chart_toggle: QPushButton
@@ -60,6 +62,7 @@ class MainWindow(QMainWindow):
         # options
         self.monthly_avg_chart_checkbox: QCheckBox
         self.hide_largest_category_checkbox: QCheckBox
+        self.dark_mode_checkbox: QCheckBox
         self.export_table_button: QPushButton
         self.search_input: QLineEdit
 
@@ -71,6 +74,7 @@ class MainWindow(QMainWindow):
         self._init_filters()
         self._init_buttons()
         self._build_main_layout()
+        self.apply_theme()
 
     #=================================================
     # init window
@@ -120,23 +124,14 @@ class MainWindow(QMainWindow):
         #===================
         # toggle buttons
         #===================
-        toggle_style = (
-            "QPushButton { background-color: none; }"
-            "QPushButton:checked { background-color: rgb(220,220,220); }"
-        )
-
         self.pie_chart_toggle = QPushButton("Pie")
         self.line_chart_toggle = QPushButton("Line")
-
-        self.pie_chart_toggle.setStyleSheet(toggle_style)
-        self.line_chart_toggle.setStyleSheet(toggle_style)
 
         font_for_button: QFont = QFont(self.pie_chart_toggle.font())
         font_for_button.setPointSize(font_for_button.pointSize() + 1)
 
         for btn in (self.pie_chart_toggle, self.line_chart_toggle):
             btn.setCheckable(True)
-            btn.setStyleSheet(toggle_style)
             btn.setFont(font_for_button)
             # btn.setMinimumWidth(100)
             btn.setMinimumHeight(50)
@@ -151,17 +146,10 @@ class MainWindow(QMainWindow):
         #==================================
         # wrapper frame for text_output
         #==================================
-        text_container = QFrame()
-        text_container.setStyleSheet("""
-            QFrame {
-                background-color: rgb(243, 243, 243);
-                border: 1px solid rgba(0, 0, 0, 80);
-                border-radius: 3px;
-            }
-        """)
+        self.text_container = QFrame()
 
         # text wrapper is passed as a parent
-        text_layout = QVBoxLayout(text_container)
+        text_layout = QVBoxLayout(self.text_container)
         text_layout.setContentsMargins(0, 0, 0, 0)
 
         self.text_output = QTextEdit()
@@ -176,13 +164,6 @@ class MainWindow(QMainWindow):
         self.text_output.document().setDocumentMargin(10)
         self.text_output.setFrameStyle(QFrame.Shape.NoFrame)
 
-        self.text_output.setStyleSheet("""
-            QTextEdit, QTextEdit:focus {
-                background-color: rgb(243, 243, 243);
-                border: 1px solid rgba(0, 0, 0, 40);
-            }
-        """)
-
         font = self.text_output.font()
         font.setFamily("Source Code Pro")
         font.setPointSize(font.pointSize() + 1)
@@ -193,7 +174,7 @@ class MainWindow(QMainWindow):
 
         # go with a widget, so it can be treated as a single thing later
         # e.g.: hiding a widget removes it from the layout (layouts alone can’t do that)
-        return text_container
+        return self.text_container
 
     #=================================================
     # control + text + chart
@@ -267,12 +248,14 @@ class MainWindow(QMainWindow):
 
         self.monthly_avg_chart_checkbox = QCheckBox("Monthly averages")
         self.hide_largest_category_checkbox = QCheckBox("Hide largest category")
+        self.dark_mode_checkbox = QCheckBox("Dark mode")
+        self.dark_mode_checkbox.setChecked(theme.is_dark)
         self.export_table_button = QPushButton("Export table")
 
         self.search_input = QLineEdit()
-        self.search_input.setPlaceholderText("Partner, message or note + Enter")
+        self.search_input.setPlaceholderText("Partner, message, note + Enter")
         self.search_input.setClearButtonEnabled(True)
-        self.search_input.setFixedWidth(230)
+        self.search_input.setFixedWidth(200)
 
         include_layout = QHBoxLayout()
         include_layout.addWidget(QLabel("SHOW"))
@@ -287,6 +270,7 @@ class MainWindow(QMainWindow):
         options_layout.addSpacing(10)
         # options_layout.addWidget(self.pie_hide_largest_checkbox)
         options_layout.addWidget(self.monthly_avg_chart_checkbox)
+        options_layout.addWidget(self.dark_mode_checkbox)
         # options_layout.addWidget(self.export_table_button)
 
         search_layout = QHBoxLayout()
@@ -296,9 +280,9 @@ class MainWindow(QMainWindow):
 
         options.addStretch()
         options.addLayout(include_layout)
-        options.addSpacing(30)
+        options.addSpacing(15)
         options.addLayout(options_layout)
-        options.addSpacing(30)
+        options.addSpacing(15)
         options.addLayout(search_layout)
         options.addStretch()
 
@@ -315,24 +299,8 @@ class MainWindow(QMainWindow):
         table_layout = QVBoxLayout()
         table_layout.setContentsMargins(0, 0, 0, 0)
 
-        # column output, set colors
+        # column output, colors are set in apply_theme
         self.table_output = QTableView()
-        self.table_output.setStyleSheet("""
-            QTableView {
-                background-color: rgb(240, 240, 240);
-                gridline-color: gray;
-            }
-            QTableView::item:selected {
-                background-color: rgb(210, 225, 200);
-                color: rgb(30, 28, 24);
-            }
-            QHeaderView::section {
-                background-color: rgb(220, 220, 220);
-                padding: 4px;
-                border: 1px solid gray;
-            }
-        """)
-
         self.table_output.setSortingEnabled(False)
         self.table_output.verticalHeader().setVisible(False)
         self.table_output.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOn)
@@ -364,6 +332,56 @@ class MainWindow(QMainWindow):
 
         main_layout.addWidget(chart_table_splitter)
         self.panel.setLayout(main_layout)
+
+    #=================================================
+    # theme
+    #=================================================
+    def apply_theme(self) -> None:
+        """Color the widgets, called again when dark mode is switched."""
+        app = QApplication.instance()
+        if isinstance(app, QApplication):
+            theme.apply_to_app(app)
+
+        colors = theme.colors
+
+        toggle_style = (
+            "QPushButton { background-color: none; }"
+            f"QPushButton:checked {{ background-color: {colors.toggle_checked}; }}"
+        )
+
+        for btn in (self.pie_chart_toggle, self.line_chart_toggle):
+            btn.setStyleSheet(toggle_style)
+
+        self.text_container.setStyleSheet(f"""
+            QFrame {{
+                background-color: {colors.text_background};
+                border: 1px solid {colors.text_border};
+                border-radius: 3px;
+            }}
+        """)
+
+        self.text_output.setStyleSheet(f"""
+            QTextEdit, QTextEdit:focus {{
+                background-color: {colors.text_background};
+                border: 1px solid {colors.text_inner_border};
+            }}
+        """)
+
+        self.table_output.setStyleSheet(f"""
+            QTableView {{
+                background-color: {colors.table_background};
+                gridline-color: {colors.table_grid};
+            }}
+            QTableView::item:selected {{
+                background-color: {colors.table_selected_background};
+                color: {colors.table_selected_text};
+            }}
+            QHeaderView::section {{
+                background-color: {colors.table_header};
+                padding: 4px;
+                border: 1px solid {colors.table_header_border};
+            }}
+        """)
 
     #==================================
     # UI helpers
