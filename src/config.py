@@ -57,6 +57,7 @@ PARTNER_ALIASES: dict[str, Partner] = {
     "MULLER": Partner.MULLER_GROUP,
     "DM 144": Partner.DM_GROUP,
     "DM 205": Partner.DM_GROUP,
+    "OBI": Partner.OBI_GROUP,
 }
 
 #=================================================
