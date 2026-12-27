@@ -281,7 +281,7 @@ class MainWindow(QMainWindow):
         options_layout.addSpacing(10)
         # options_layout.addWidget(self.pie_hide_largest_checkbox)
         options_layout.addWidget(self.monthly_avg_chart_checkbox)
-        options_layout.addWidget(self.export_table_button)
+        # options_layout.addWidget(self.export_table_button)
 
         options.addStretch()
         options.addLayout(include_layout)
