@@ -79,7 +79,8 @@ The application imports CSV files, automatically categorizes transactions, suppo
 <img width="402" height="332" alt="image" src="https://github.com/user-attachments/assets/c725dacf-4a51-4d9e-8c45-19a714f3802f" />
 
 GUI
-<img width="1802" height="1032" alt="image" src="https://github.com/user-attachments/assets/3e0becad-705c-47a1-8aa8-47909f551944" />
+<img width="1802" height="1032" alt="kép" src="https://github.com/user-attachments/assets/08c506d9-42d1-4ae0-ae9a-1ef1461a2643" />
+
 
 ---
 
