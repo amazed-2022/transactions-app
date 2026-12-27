@@ -14,7 +14,7 @@ All notable changes to this project will be documented in this file.
 
 #### Fixed
 - Chart point click jumping to the wrong month when the table is not sorted by date
-
+- Round Y axis steps on line chart
 ---
 
 ## [1.0.0] – 2026-12

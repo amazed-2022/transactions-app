@@ -910,6 +910,7 @@ class UIManager:
 
         axis_y = QValueAxis()
         axis_y.setRange(0, max_y)
+        axis_y.setTickType(QValueAxis.TickType.TicksDynamic)
         axis_y.setTickInterval(step)
         axis_y.setLabelFormat(f"%d {currency}")
 
@@ -943,7 +944,7 @@ class UIManager:
         else:
             nice_step = 10
 
-        step = int(nice_step * magnitude)
+        step = max(1, int(nice_step * magnitude))
         max_val = math.ceil(value / step) * step
 
         return max_val, step
