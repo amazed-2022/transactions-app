@@ -203,6 +203,10 @@ class UIManager:
     def _get_display_currency(txs: list[Transaction]) -> str:
         currencies = {tx.currency for tx in txs if tx.currency}
 
+        # nothing to summarize
+        if not currencies:
+            return ""
+
         if len(currencies) == 1:
             return currencies.pop()
 
