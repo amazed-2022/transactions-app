@@ -539,6 +539,16 @@ class UIManager:
                 f"Total spending: {formatted} {currency}",
                 bold=True,
             )
+            # show the largest categories of the month
+            state = self.ui.get_dashboard_state()
+            if state.category is None:
+                txs = self.tx_manager.line_chart_transactions(self.txs_to_export, state)
+                month_txs = self.tx_manager.group_by_month(txs).get(month, [])
+                totals = self.tx_manager.category_totals(month_txs)
+
+                for category in sorted(totals, key=lambda c: totals[c], reverse=True)[:3]:
+                    formatted = f"{int(totals[category]):,}".replace(",", " ")
+                    self.ui.log(f"{category.value}: {formatted} {currency}")
 
         # jump table to first transaction in this month
         rows = self._table_month_rows.get(month)
