@@ -1,103 +1,156 @@
-# transactions-app
-Simple Python desktop application to import bank CSV exports, categorize transactions, and analyze personal finances.
+# &#128176; transactions-app
 
-**Current version:** v1.0.0  
-**License:** GNU GPL v3.0  
-**Author:** amazed  
-**Version history:** [CHANGELOG](CHANGELOG.md)
+A simple Python desktop application to import bank CSV exports, categorize transactions, and analyze personal finances.
 
----
-**Dependencies:**  
-- **PySide6**
-  - Website: https://www.qt.io/qt-for-python
-  - License: LGPL v3.0
-- **python-dateutil**
-  - Website: https://dateutil.readthedocs.io/
-  - License: Apache 2.0
----
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/3e0becad-705c-47a1-8aa8-47909f551944" width="800" alt="transactions-app main window" />
+</p>
+
+<p align="center">
+  <a href="#introduction">Introduction</a>
+  &nbsp;&nbsp;&middot;&nbsp;&nbsp;
+  <a href="#features">Features</a>
+  &nbsp;&nbsp;&middot;&nbsp;&nbsp;
+  <a href="#installation">Installation</a>
+  &nbsp;&nbsp;&middot;&nbsp;&nbsp;
+  <a href="#bank-setup">Bank setup</a>
+  &nbsp;&nbsp;&middot;&nbsp;&nbsp;
+  <a href="#usage">Usage</a>
+  &nbsp;&nbsp;&middot;&nbsp;&nbsp;
+  <a href="#privacy">Privacy</a>
+</p>
+
+<hr>
+
+<p>
+  <strong>Current version:</strong> v1.0.0<br>
+  <strong>License:</strong> GNU GPL v3.0<br>
+  <strong>Author:</strong> amazed<br>
+  <strong>Version history:</strong> <a href="CHANGELOG.md">CHANGELOG</a>
+</p>
+
+<p>
+  <strong>Dependencies:</strong><br>
+  <a href="https://www.qt.io/qt-for-python">PySide6</a> (LGPL v3.0)<br>
+  <a href="https://dateutil.readthedocs.io/">python-dateutil</a> (Apache 2.0)
+</p>
+
+<hr>
 
 ## Introduction
+See where your money goes, without giving your bank data to anyone.
 
-A local desktop application for analyzing personal transaction data (all data remains local and no banking connection or online service is required).
+The application reads the CSV files exported from your online banking portal, sorts the transactions into categories, and shows the results in a table and charts. If a category is wrong, you can change it with a click, and your choice is remembered.
 
-The application imports CSV files, automatically categorizes transactions, supports manual overrides, and provides filtering, charts, and statistics for spending analysis.
+**Everything runs on your own computer. No banking connection or online service is required.**
+
+---
+## Features
+**Import and categories**
+- CSV import from multiple banks
+- Automatic categories based on your own rules
+- Manual category changes with notes, can be reset to automatic
+
+**Filtering**
+- Filter by bank, partner, category, year, or rolling time range
+- Search by partner, message or note
+- Show or hide major expenses, loans and salary
+
+**Charts and statistics**
+- Pie chart by category (click a slice to filter)
+- Monthly line chart with trendline (click a point to jump to that month in the table)
+- Totals and monthly averages
+- Sortable transaction table
+
+**Appearance**
+- Light and dark mode
 
 ---
 ## Installation
+1. **Install Python 3.11** or newer
+2. **Install the dependencies**: `pip install PySide6 python-dateutil`
+3. **Run the application**: `python src/transactions-app.py`
 
-1. Install Python 3.11 or newer
-2. **Install dependencies**: `pip install PySide6 python-dateutil`
-3. Run: `python src/transactions-app.py`
+To try it without your own data, select the included `example.csv`.
 
 ---
+## Bank setup
+Every bank uses different column names, so the application needs to know yours. This has to be done only once per bank.
 
+1. **Add your bank** to the `Bank` enum in `models.py`:
+   ```python
+   class Bank(StrEnum):
+       EXAMPLE = "ExampleBank"
+       MY_BANK = "MyBank"
+   ```
+2. **Create a `config_local.py` file** next to `config.py`, with the column names from the first line of your CSV:
+   ```python
+   from models import Bank, CSVFormat
 
-## Features
-- CSV import (semicolon-separated, decimal comma or point, no thousands separator)
-- Automatic category assignment (rule-based)
-- Manual category overrides (saved in JSON), can be reset to automatic
-- Search by partner, message or note
-- Expense/income separation
-- Interactive filtering by bank, partner, category, year, or rolling time range
-- Pie chart by spending category (clickable slices)
-- Monthly expense line chart
-- Monthly totals and averages
-- Transaction table with sorting
-- Light and dark mode
-  
+   KNOWN_BANK_FORMATS_LOCAL = [
+       CSVFormat(
+           bank=Bank.MY_BANK,
+           booking_date_col="MyDateColumn",
+           type_col="MyTypeColumn",
+           partner_col="MyPartnerColumn",
+           amount_col="MyAmountColumn",
+           currency_col="MyCurrencyColumn",
+           message_col="MyMessageColumn",
+           # optional, only if your bank has a separate transaction date
+           # tx_date_col="MyTransactionDateColumn",
+       ),
+   ]
+   ```
+
+**Supported CSV format**
+
+| | |
+|---|---|
+| **Delimiter** | `;` |
+| **Encoding** | UTF-8 |
+| **Dates** | `2025.12.31`, `2025-12-31`, `2025-12-31 14:30:45`, `12/31/2025` |
+| **Amounts** | `-1234.56` or `-1234,56` (no thousands separator) |
+
+**Optional settings in `config_local.py`**
+
+| Setting | What it does |
+|---|---|
+| `PARTNER_RULES_LOCAL` | Category for a known partner |
+| `PARTNER_ALIASES_LOCAL` | Different names of the same partner |
+| `HIGH_PRIO_MESSAGE_RULES_LOCAL` | Category by a word in the message |
+| `LOW_PRIO_PARTNER_RULES_LOCAL` | Category by a word in the partner name or type |
+| `DARK_MODE_LOCAL` | Start in dark mode (`True` / `False`) |
+
+See `config.py` for examples.
+
 ---
-
 ## Usage
-1. Download a transaction list in CSV format from your online banking portal
-    - supported delimiter: `";"`
-    - supported date formats:
-      - 2025.12.31
-      - 2025-12-31
-      - 2025-12-31 14:30:45
-      - 12/31/2025
-2. Create your own Bank format in `config.py` to correctly detect CSV headers:
+1. **Download your transactions** as a CSV file from your online banking portal
+2. **Copy the CSV files** next to `transactions-app.py`
+3. **Start the application** and select the files
 
-  ```python
-  KNOWN_BANK_FORMATS: list[CSVFormat] = [
-      CSVFormat(
-          bank=Bank.MY_BANK,
-          booking_date_col="MyDateColumn",
-          type_col="MyTypeColumn",
-          partner_col="MyPartnerColumn",
-          amount_col="MyAmountColumn",
-          currency_col="MyCurrencyColumn",
-          message_col="MyMessageColumn",
-      ),
-  ]
-  ```
-  - Add your bank to `Bank` enum in `models.py`
-    ```python
-    class Bank(StrEnum):
-      EXAMPLE = "ExampleBank"
-      MY_BANK = "MyBank"
-    ```
-3. Copy your CSV files next to `transactions-app.py`, start the app and select them  
-<img width="402" height="332" alt="image" src="https://github.com/user-attachments/assets/c725dacf-4a51-4d9e-8c45-19a714f3802f" />
+   <img width="402" alt="CSV file selection" src="https://github.com/user-attachments/assets/c725dacf-4a51-4d9e-8c45-19a714f3802f" />
 
-GUI
-<img width="1802" height="1032" alt="kép" src="https://github.com/user-attachments/assets/08c506d9-42d1-4ae0-ae9a-1ef1461a2643" />
-
+**Good to know**
+- Click a cell in the **Category** column to change the category or add a note
+- Click any other cell to see the details of the transaction
+- Press **Enter** to start a search
+- Your category changes are saved in `overrides.json`, so keep a backup of it
 
 ---
-
 ## Privacy
-
 - No cloud services
 - No bank API connection
 - No accounts required
 - No data uploads
 
-All transaction data stays on the local machine.
+All transaction data stays on your local machine.
 
 ---
-
 ## License
-
-This project is licensed under the **GNU General Public License v3.0 (GPL-3.0)**.
-
+This project is licensed under the **GNU General Public License v3.0 (GPL-3.0)**.  
 Copyright (C) amazed 2026.
+
+This software is free to use, modify, and distribute under the terms of the GPL-3.0.  
+You should have received a copy of the GNU General Public License along with this program.  
+If not, see [GPL-3.0 License](https://www.gnu.org/licenses/gpl-3.0.html).
