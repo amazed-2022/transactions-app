@@ -128,6 +128,12 @@ class MainWindow(QMainWindow):
             line_edit.setAlignment(Qt.AlignmentFlag.AlignCenter)
             cb.setLineEdit(line_edit)
 
+            # typed text only selects existing items, anything else is undone
+            cb.setInsertPolicy(QComboBox.InsertPolicy.NoInsert)
+            line_edit.editingFinished.connect(
+                lambda c=cb: c.setEditText(c.itemText(c.currentIndex()))
+            )
+
     #=================================================
     # chart toggle
     #=================================================
