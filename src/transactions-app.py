@@ -14,13 +14,24 @@ from tx_manager import TxManager
 
 from PySide6.QtCharts import QChartView
 from PySide6.QtCore import Qt, QSignalBlocker
-from PySide6.QtGui import (QColor, QFont, QPainter, QTextCharFormat, QTextCursor, QTextOption)
+from PySide6.QtGui import (QColor, QFont, QPainter, QPalette, QTextCharFormat, QTextCursor, QTextOption)
 from PySide6.QtWidgets import (
     QAbstractItemView, QApplication, QCheckBox, QComboBox, QDialog, QDialogButtonBox,
     QFrame, QGridLayout, QHBoxLayout, QHeaderView, QLabel, QLineEdit, QListWidget,
     QListWidgetItem, QMainWindow, QMessageBox, QPushButton, QSizePolicy, QSplitter,
     QTableView, QTextEdit, QVBoxLayout, QWidget
 )
+
+#=================================================
+# WIDGETS
+#=================================================
+class DropdownLineEdit(QLineEdit):
+    """Text field of a dropdown, shows the dropdown's own background."""
+
+    def initStyleOption(self, option) -> None:
+        super().initStyleOption(option)
+        # noinspection PyUnresolvedReferences
+        option.palette.setColor(QPalette.ColorRole.Base, Qt.GlobalColor.transparent)
 
 #=================================================
 # MAIN WINDOW
@@ -112,10 +123,10 @@ class MainWindow(QMainWindow):
             cb.setCurrentIndex(0)
             cb.setFont(font)            # for closed combobox text
             cb.view().setFont(font)     # for dropdown list items
-            cb.setEditable(True)
-            line_edit = cb.lineEdit()
-            if line_edit is not None:
-                line_edit.setAlignment(Qt.AlignmentFlag.AlignCenter)
+            # an editable dropdown can center its text
+            line_edit = DropdownLineEdit(cb)
+            line_edit.setAlignment(Qt.AlignmentFlag.AlignCenter)
+            cb.setLineEdit(line_edit)
 
     #=================================================
     # chart toggle

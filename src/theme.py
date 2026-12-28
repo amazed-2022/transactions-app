@@ -108,7 +108,16 @@ class ThemeManager:
 
     def apply_to_app(self, app: QApplication) -> None:
         """Set the style and colors of the standard widgets."""
-        # same style in both modes, so the layout does not move when switching
+        # the Windows 11 style has its own dark mode (from Qt 6.8), keep its look
+        if (
+            app.style().objectName().lower() == "windows11"
+            and hasattr(app.styleHints(), "setColorScheme")
+        ):
+            scheme = Qt.ColorScheme.Dark if self.is_dark else Qt.ColorScheme.Light
+            self._set_color_scheme(app, scheme)
+            return
+
+        # other styles: use Fusion in both modes, so the layout does not move
         if app.style().objectName().lower() != "fusion":
             app.setStyle("Fusion")
 
