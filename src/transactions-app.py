@@ -350,7 +350,7 @@ class MainWindow(QMainWindow):
     def apply_theme(self) -> None:
         """Color the widgets, called again when dark mode is switched."""
         qt_app = QApplication.instance()
-        if isinstance(app, QApplication):
+        if isinstance(qt_app, QApplication):
             theme.apply_to_app(qt_app)
 
         colors = theme.colors
