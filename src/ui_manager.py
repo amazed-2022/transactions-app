@@ -132,6 +132,8 @@ class UIManager:
     #=================================================
     def clear_text_output(self) -> None:
         self.ui.text_output.clear()
+        # allow the same transaction to be logged again
+        self._last_logged_tx = None
 
     def refresh_ui(self) -> None:
         # get current filter state
