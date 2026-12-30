@@ -12,11 +12,14 @@ All notable changes to this project will be documented in this file.
 
 #### Changed
 - Merge currency into amount column and widen chart
+- Show only banks with loaded transactions in the bank dropdown
 - Hide export table button
 
 #### Fixed
 - Chart point click jumping to the wrong month when the table is not sorted by date
 - Round Y axis steps on line chart
+- Typed text added to the dropdown lists
+- Transaction details not shown again after a filter change
 ---
 
 ## [1.0.0] – 2026-12
