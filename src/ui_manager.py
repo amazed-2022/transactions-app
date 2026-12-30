@@ -158,9 +158,12 @@ class UIManager:
         self.txs_to_export = table_txs
 
     def update_bank_dropdown(self) -> None:
+        # show only banks with loaded transactions
+        loaded_banks = {tx.bank for tx in self.tx_manager.transactions}
+
         self._populate_dropdown(
             self.ui.bank_dropdown,
-            list(Bank),
+            [bank for bank in Bank if bank in loaded_banks],
             default_label="All banks",
         )
 
