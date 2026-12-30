@@ -136,6 +136,7 @@ See `config.py` for examples.
 - Click any other cell to see the details of the transaction
 - Press **Enter** to start a search
 - Your category changes are saved in `overrides.json`, so keep a backup of it
+- **Refunded** and **Internal transfer** are not counted in the totals, averages and charts
 
 ---
 ## Privacy
