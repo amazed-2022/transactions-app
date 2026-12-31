@@ -6,6 +6,7 @@ All notable changes to this project will be documented in this file.
 #### Added
 - Dark mode checkbox, startup mode can be set in `config.py`
 - Search field to filter transactions by partner, message or note
+- Filter multiple categories in the search field with `+`, for example `Car+Fuel+Groceries`
 - "Reset to automatic" option in the category popup to remove a manual override and its note
 - Show the top 3 categories of a month when its chart point is clicked
 - Show full note on hover

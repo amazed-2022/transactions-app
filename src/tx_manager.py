@@ -278,7 +278,12 @@ class TxManager:
             txs = [tx for tx in txs if tx.category == state.category]
 
         if state.search:
-            txs = [tx for tx in txs if self.matches_search(tx, state.search)]
+            categories = self.parse_category_search(state.search)
+
+            if categories:
+                txs = [tx for tx in txs if tx.category in categories]
+            else:
+                txs = [tx for tx in txs if self.matches_search(tx, state.search)]
 
         return txs
 
@@ -291,6 +296,17 @@ class TxManager:
             search_cf in text.casefold()
             for text in (tx.partner_raw, tx.message, tx.note)
         )
+
+    @staticmethod
+    def parse_category_search(search: str) -> set[Category]:
+        """Return the categories of a "PC+Tech" search, empty set for a normal search."""
+        names = [name.strip().casefold() for name in search.split("+")]
+        by_name = {category.value.casefold(): category for category in Category}
+
+        if len(names) < 2 or any(name not in by_name for name in names):
+            return set()
+
+        return {by_name[name] for name in names}
 
     def get_history_months(self) -> list[str]:
         return sorted({

@@ -23,7 +23,7 @@ A simple Python desktop application to import bank CSV exports, categorize trans
 <hr>
 
 <p>
-  <strong>Current version:</strong> v1.0.0<br>
+  <strong>Current version:</strong> v1.1.0<br>
   <strong>License:</strong> GNU GPL v3.0<br>
   <strong>Author:</strong> amazed<br>
   <strong>Version history:</strong> <a href="CHANGELOG.md">CHANGELOG</a>
@@ -53,7 +53,7 @@ The application reads the CSV files exported from your online banking portal, so
 
 **Filtering**
 - Filter by bank, partner, category, year, or rolling time range
-- Search by partner, message or note
+- Search by partner, message or note, or combine categories like `Car+Fuel`
 - Show or hide major expenses, loans and salary
 
 **Charts and statistics**
@@ -135,8 +135,10 @@ See `config.py` for examples.
 - Click a cell in the **Category** column to change the category or add a note
 - Click any other cell to see the details of the transaction
 - Press **Enter** to start a search
+- Type e.g. `Car+Fuel+Groceries` in the search field to see the total and average of several categories together
 - Your category changes are saved in `overrides.json`, so keep a backup of it
 - **Refunded** and **Internal transfer** are not counted in the totals, averages and charts
+- The file selection is skipped if every bank in the `Bank` enum has its own CSV, named after it (e.g. `MY_BANK` → `my_bank.csv`)
 
 ---
 ## Privacy
