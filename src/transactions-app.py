@@ -271,7 +271,7 @@ class MainWindow(QMainWindow):
 
         self.search_input = QLineEdit()
         self.search_input.setPlaceholderText("Partner, message, note + Enter")
-        self.search_input.setToolTip("Multiple categories: Car+Fuel+Groceries")
+        self.search_input.setToolTip("Combine categories: Car+Fuel+Groceries")
         self.search_input.setClearButtonEnabled(True)
         self.search_input.setFixedWidth(200)
 
