@@ -438,6 +438,7 @@ class TxManager:
             state: DashboardState,
     ) -> list[Transaction]:
 
+        # keep all slices visible when a category is selected
         txs = self.get_filtered_transactions(
             state,
             use_category_filter=False,
