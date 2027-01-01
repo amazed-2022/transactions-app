@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## [1.1.0] – 2027-xx
+## [1.1.0] – 2027-01
 #### Added
 - Dark mode checkbox, startup mode can be set in `config.py`
 - Search field to filter transactions by partner, message or note
@@ -21,6 +21,7 @@ All notable changes to this project will be documented in this file.
 - Round Y axis steps on line chart
 - Typed text added to the dropdown lists
 - Transaction details not shown again after a filter change
+
 ---
 
 ## [1.0.0] – 2026-12
