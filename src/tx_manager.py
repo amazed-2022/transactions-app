@@ -148,7 +148,7 @@ class TxManager:
             # apply category rules, check overrides
             auto = self.auto_categorize(tx)
             override_data = self.category_overrides.get(tx.tx_id, auto)
-            tx.category, tx.is_category_overridden, tx.note = override_data
+            tx.category, tx.is_category_overridden, tx.note, tx.label = override_data
 
             if tx.is_category_overridden:
                 overridden_count += 1
@@ -289,12 +289,12 @@ class TxManager:
 
     @staticmethod
     def matches_search(tx: Transaction, search: str) -> bool:
-        """Case-insensitive search in partner, message and note."""
+        """Case-insensitive search in partner, message, note and label."""
         search_cf = search.casefold()
 
         return any(
             search_cf in text.casefold()
-            for text in (tx.partner_raw, tx.message, tx.note)
+            for text in (tx.partner_raw, tx.message, tx.note, tx.label)
         )
 
     @staticmethod
@@ -330,14 +330,16 @@ class TxManager:
         tx: Transaction,
         category: Category,
         note: str,
+        label: str,
     ) -> None:
 
         # store the override data
-        self.category_overrides.set(tx.tx_id, category, note)
+        self.category_overrides.set(tx.tx_id, category, note, label)
 
         tx.is_category_overridden = True
         tx.category = category
         tx.note = note
+        tx.label = label
 
     def reset_transaction_category(self, tx: Transaction) -> None:
         self.category_overrides.remove(tx.tx_id)
@@ -345,6 +347,7 @@ class TxManager:
         tx.is_category_overridden = False
         tx.category = self.auto_categorize(tx)
         tx.note = ""
+        tx.label = ""
 
     #=================================================
     # time logic

@@ -15,6 +15,8 @@ from typing import NotRequired, TypedDict
 class TxOverride(TypedDict):
     category: str
     note: str
+    # stored only if the transaction has a label
+    label: NotRequired[str]
     # set during processing; not stored in the JSON file
     match_found: NotRequired[bool]
 
@@ -91,22 +93,27 @@ class TxCategoryOverrideService:
             if not override.get("match_found", False)
         ]
 
-    def get(self, tx_id: str, base_category: Category) -> tuple[Category, bool, str]:
+    def get(self, tx_id: str, base_category: Category) -> tuple[Category, bool, str, str]:
         """Return overridden category if exists, otherwise fallback to base category."""
         override = self._overrides.get(tx_id)
         if override is None:
-            return base_category, False, ""
+            return base_category, False, "", ""
 
         # mark runtime-only match
         override["match_found"] = True
-        return Category(override["category"]), True, override["note"]
+        return Category(override["category"]), True, override["note"], override.get("label", "")
 
-    def set(self, tx_id: str, category: Category, note: str) -> None:
+    def set(self, tx_id: str, category: Category, note: str, label: str = "") -> None:
         """Store or update category override for a transaction and persist it."""
-        self._overrides[tx_id] = {
+        override: TxOverride = {
             "category": category.value,
             "note": note,
         }
+
+        if label:
+            override["label"] = label
+
+        self._overrides[tx_id] = override
         self._repo.save(self._overrides)
 
     def remove(self, tx_id: str) -> None:

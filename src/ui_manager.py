@@ -22,7 +22,8 @@ from PySide6.QtGui import (
     QBrush, QColor, QPen, QStandardItem, QStandardItemModel
 )
 from PySide6.QtWidgets import (
-    QApplication, QComboBox, QHeaderView, QInputDialog, QProgressDialog
+    QApplication, QComboBox, QDialog, QDialogButtonBox, QFormLayout, QHeaderView,
+    QInputDialog, QLineEdit, QProgressDialog
 )
 
 #=================================================
@@ -450,6 +451,8 @@ class UIManager:
             self.ui.log(f"Transaction date: {tx.tx_date}", bold=True)
             self.ui.log(f"Booking date: {tx.booking_date}")
             self.ui.log(f"Message: {tx.message}")
+            if tx.label:
+                self.ui.log(f"Label: {tx.label}")
             self._last_logged_tx = tx_id
 
         # only trigger popup when category column is clicked
@@ -496,23 +499,47 @@ class UIManager:
         # get back the category enum
         new_cat = category_map[new_category]
 
-        new_note, ok = QInputDialog.getText(
-            self.ui,
-            "Edit Note",
-            "Note:",
-            text=tx.note or ""
-        )
-        
+        note_and_label = self._ask_note_and_label(tx)
+
         # check if user canceled the note
-        if not ok:
+        if note_and_label is None:
             return False
 
-        if new_cat == tx.category and new_note == tx.note:
+        new_note, new_label = note_and_label
+
+        if new_cat == tx.category and new_note == tx.note and new_label == tx.label:
             return False
 
-        # apply the new category and note
-        self.tx_manager.override_transaction_category(tx, new_cat, new_note)
+        # apply the new category, note and label
+        self.tx_manager.override_transaction_category(tx, new_cat, new_note, new_label)
         return True
+
+    def _ask_note_and_label(self, tx: Transaction) -> tuple[str, str] | None:
+        """Return the edited note and label, None if the user canceled."""
+        dialog = QDialog(self.ui)
+        dialog.setWindowTitle("Edit Note and Label")
+        dialog.setMinimumWidth(350)
+
+        note_input = QLineEdit(tx.note)
+        label_input = QLineEdit(tx.label)
+        label_input.setPlaceholderText("e.g. totally-needed")
+
+        buttons = QDialogButtonBox(
+            QDialogButtonBox.StandardButton.Ok
+            | QDialogButtonBox.StandardButton.Cancel
+        )
+        buttons.accepted.connect(dialog.accept)
+        buttons.rejected.connect(dialog.reject)
+
+        layout = QFormLayout(dialog)
+        layout.addRow("Note:", note_input)
+        layout.addRow("Label:", label_input)
+        layout.addRow(buttons)
+
+        if dialog.exec() != QDialog.DialogCode.Accepted:
+            return None
+
+        return note_input.text(), label_input.text().strip()
 
     def _on_table_sort_changed(
             self,

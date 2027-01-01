@@ -158,6 +158,7 @@ class Transaction:
     direction: Direction
     message: str = ""
     note: str = ""
+    label: str = ""
 
     category: Category = Category.UNKNOWN
     is_category_overridden: bool = False
