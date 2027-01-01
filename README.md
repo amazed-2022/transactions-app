@@ -23,7 +23,7 @@ A simple Python desktop application to import bank CSV exports, categorize trans
 <hr>
 
 <p>
-  <strong>Current version:</strong> v1.1.0<br>
+  <strong>Current version:</strong> v1.2.0<br>
   <strong>License:</strong> GNU GPL v3.0<br>
   <strong>Author:</strong> amazed<br>
   <strong>Version history:</strong> <a href="CHANGELOG.md">CHANGELOG</a>
