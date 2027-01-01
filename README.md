@@ -49,19 +49,18 @@ The application reads the CSV files exported from your online banking portal, so
 **Import and categories**
 - CSV import from multiple banks
 - Automatic categories based on your own rules
-- Manual category changes with notes, can be reset to automatic
+- Manual category changes with notes and labels, can be reset to automatic
 
 **Filtering**
 - Filter by bank, partner, category, year, or rolling time range
-- Search by partner, message or note, or combine categories like `Car+Fuel`
+- Search by partner, message, note or label, or combine categories like `Car+Fuel`
 - Show or hide major expenses, loans and salary
 
 **Charts and statistics**
 - Pie chart by category (click a slice to filter)
-- Monthly line chart with trendline (click a point to jump to that month in the table)
+- Monthly line chart with trendline (click a point to see the top 3 categories and jump to that month in the table)
 - Totals and monthly averages
 - Sortable transaction table
-- Monthly line chart with trendline (click a point to see the top 3 categories and jump to that month in the table)
 
 **Appearance**
 - Light and dark mode
@@ -133,10 +132,11 @@ See `config.py` for examples.
    <img width="402" alt="CSV file selection" src="https://github.com/user-attachments/assets/c725dacf-4a51-4d9e-8c45-19a714f3802f" />
 
 **Good to know**
-- Click a cell in the **Category** column to change the category or add a note
+- Click a cell in the **Category** column to change the category, or add a note or label
 - Click any other cell to see the details of the transaction
 - Press **Enter** to start a search
 - Type e.g. `Car+Fuel+Groceries` in the search field to see the total and average of several categories together
+- Give related transactions the same label, e.g. `italy2027`, then search for it to see their total and average
 - Your category changes are saved in `overrides.json`, so keep a backup of it
 - **Refunded** and **Internal transfer** are not counted in the totals, averages and charts
 - The file selection is skipped if every bank in the `Bank` enum has its own CSV, named after it (e.g. `my_bank.csv` for `MY_BANK`)

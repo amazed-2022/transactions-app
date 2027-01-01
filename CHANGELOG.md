@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.2.0] – 2027-xx
+#### Added
+- Optional label in the category popup to group transactions, can be found with the search field
+
+---
 ## [1.1.0] – 2027-01
 #### Added
 - Dark mode checkbox, startup mode can be set in `config.py`
