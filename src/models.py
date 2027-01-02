@@ -53,7 +53,7 @@ class TimeRange(Enum):
     THREE_MONTHS = ("Last 3 months", 3)
     SIX_MONTHS = ("Last 6 months", 6)
     ONE_YEAR = ("Last 1 year", 12)
-    ONE_AND_HALF_YEAR = ("Last 1.5 year", 18)
+    ONE_AND_HALF_YEAR = ("Last 1.5 years", 18)
     TWO_YEARS = ("Last 2 years", 24)
     THREE_YEARS = ("Last 3 years", 36)
     FIVE_YEARS = ("Last 5 years", 60)
