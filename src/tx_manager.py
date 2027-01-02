@@ -34,7 +34,7 @@ class TxManager:
     ):
         self.category_overrides = category_overrides
 
-        # raw transaction list loaded from CSV file
+        # all loaded transactions, newest first
         self.transactions: list[Transaction] = []
 
         # cached indexes for fast access
@@ -111,21 +111,21 @@ class TxManager:
 
     @staticmethod
     def auto_categorize(tx: Transaction) -> Category:
-        # structured match first
+        # known partner: use its own rule
         if tx.partner != Partner.UNKNOWN:
             return PARTNER_RULES.get(tx.partner, Category.UNKNOWN)
 
-        # fallback to raw rules
+        # unknown partner: check keywords in the raw text, ignoring case
         tx_type = tx.tx_type.casefold()
         partner_raw = tx.partner_raw.casefold()
         message = tx.message.casefold()
 
-        # check high-priority rules before general rules
+        # check the message first
         for keyword, category in HIGH_PRIO_MESSAGE_RULES.items():
             if keyword.casefold() in message:
                 return category
 
-        # check low-prio rules in transfer type and partner field
+        # then the transaction type and partner name
         for keyword, category in LOW_PRIO_PARTNER_RULES.items():
             if keyword.casefold() in tx_type or keyword.casefold() in partner_raw:
                 return category
@@ -227,7 +227,7 @@ class TxManager:
         time_range: TimeRange | None
     ) -> list[Transaction]:
 
-        # ALL case
+        # no specific range selected
         if time_range is None:
             return self.transactions
 
@@ -364,7 +364,7 @@ class TxManager:
         if state.time_range is not None:
             return state.time_range.months
 
-        # count with the whole span
+        # no period selected, use the whole history
         return self.count_active_months(self.transactions)
 
     @staticmethod
@@ -545,7 +545,6 @@ class TxManager:
         totals: dict[Category, Decimal] = {}
 
         for tx in txs:
-            # key will be the category value (e.g. "Groceries")
             key = tx.category
             totals[key] = totals.get(key, Decimal("0")) + abs(tx.amount)
 

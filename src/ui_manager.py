@@ -250,7 +250,7 @@ class UIManager:
             state: DashboardState,
     ) -> None:
 
-        # resolve month span handles incomplete months
+        # number of months in the selected period, an incomplete month counts as full
         months = self.tx_manager.resolve_month_span(state)
 
         if state.category is not None:
