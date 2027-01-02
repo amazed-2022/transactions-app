@@ -120,7 +120,6 @@ class Partner(StrEnum):
 
     DECATHLON = "Decathlon"
     OMV = "OMV"
-    TELEKOM = "TelekomFelt"
 
     UNKNOWN = "Unknown"
 

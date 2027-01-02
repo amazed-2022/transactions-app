@@ -49,7 +49,6 @@ PARTNER_RULES: dict[Partner, Category] = {
     # etc.
     Partner.DECATHLON: Category.CLOTHES,
     Partner.OMV: Category.FUEL,
-    Partner.TELEKOM: Category.UTILITIES,
 }
 
 PARTNER_ALIASES: dict[str, Partner] = {
