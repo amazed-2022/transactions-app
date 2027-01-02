@@ -521,6 +521,7 @@ class UIManager:
         dialog.setMinimumWidth(350)
 
         note_input = QLineEdit(tx.note)
+        note_input.setPlaceholderText("e.g. 3rd flashlight this month")
         label_input = QLineEdit(tx.label)
         label_input.setPlaceholderText("e.g. totally-needed")
 
