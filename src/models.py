@@ -109,7 +109,6 @@ class Partner(StrEnum):
     ALDI = "ALDI"
     LIDL = "Lidl"
     SPAR = "SPAR"
-    CBA = "CBA"
 
     MULLER_GROUP = "Müller"
     DM_GROUP = "DM"

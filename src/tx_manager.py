@@ -94,6 +94,7 @@ class TxManager:
         for alias, partner in PARTNER_ALIASES.items():
             pattern = re.escape(alias.casefold())
 
+            # whole words only: "dm" matches "dm 144", but not "admiral"
             if re.search(rf"(^|[\W_]){pattern}([\W_]|$)", raw_cf):
                 return partner
 
